@@ -85,6 +85,7 @@ nonisolated public enum Symbols {
         case "\t": return String(localized: "symbol.tab", defaultValue: "tab", comment: "The tab character")
         case "\u{8}": return String(localized: "key.backspace", defaultValue: "backspace", comment: "A key's name")
         default:
+            if let jamo = IMETypingEcho.hangulJamoName(for: c) { return jamo }
             if c.isUppercase, sayCap { return String(localized: "cap \(lowered(c, locale: locale ?? interfaceLocale))", comment: "A capital letter: %@ is the letter") }
             return String(c)
         }

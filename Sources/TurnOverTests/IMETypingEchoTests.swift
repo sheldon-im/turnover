@@ -135,4 +135,28 @@ func imeTypingEchoTests() {
         expect(runs.count, 1)
         expect(runs.first?.script ?? nil, "ko")
     }
+
+    test("ime: standalone Hangul jamo uses short Korean spoken names while syllables pass through") {
+        expect(IMETypingEcho.hangulJamoName(for: "\u{1100}"), "기역")
+        expect(IMETypingEcho.hangulJamoName(for: "\u{1101}"), "쌍기역")
+        expect(IMETypingEcho.hangulJamoName(for: "\u{1112}"), "히읗")
+        expect(IMETypingEcho.hangulJamoName(for: "\u{1161}"), "아")
+        expect(IMETypingEcho.hangulJamoName(for: "\u{1175}"), "이")
+        expect(IMETypingEcho.hangulJamoName(for: "\u{11A8}"), "기역")
+        expect(IMETypingEcho.hangulJamoName(for: "\u{11B0}"), "리을기역")
+        expect(IMETypingEcho.hangulJamoName(for: "\u{11C2}"), "히읗")
+        expect(IMETypingEcho.hangulJamoName(for: "ㄱ"), "기역")
+        expect(IMETypingEcho.hangulJamoName(for: "ㄲ"), "쌍기역")
+        expect(IMETypingEcho.hangulJamoName(for: "ㄺ"), "리을기역")
+        expect(IMETypingEcho.hangulJamoName(for: "ㅎ"), "히읗")
+        expect(IMETypingEcho.hangulJamoName(for: "ㅏ"), "아")
+        expect(IMETypingEcho.hangulJamoName(for: "ㅢ"), "의")
+        expect(IMETypingEcho.hangulJamoName(for: "ㅣ"), "이")
+        expect(IMETypingEcho.hangulJamoName(for: "한"), nil)
+        expect(IMETypingEcho.hangulJamoName(for: "\u{1100}\u{1161}"), nil, "NFD syllable is not a standalone jamo")
+        expect(IMETypingEcho.hangulJamoName(for: "a"), nil)
+        expect(Symbols.name(of: "\u{1100}", sayCap: false), "기역")
+        expect(Symbols.name(of: "ㅎ", sayCap: false), "히읗")
+        expect(Symbols.name(of: "한", sayCap: false), "한")
+    }
 }

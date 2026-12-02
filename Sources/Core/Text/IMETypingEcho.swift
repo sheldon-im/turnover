@@ -107,6 +107,46 @@ public enum IMETypingEcho {
         return .live
     }
 
+    // MARK: - Hangul Jamo short spoken names
+
+    // Apple's Korean voices often read standalone Hangul jamo with verbose Unicode names
+    // ("한글 초성 기역", "한글 자모 ..."). Mapping single jamo scalars to standard short
+    // Korean names matches NVDA and Sense Reader while leaving composed syllables untouched.
+    nonisolated private static let choseongNames: [String] = [
+        "기역", "쌍기역", "니은", "디귿", "쌍디귿", "리을", "미음", "비읍", "쌍비읍",
+        "시옷", "쌍시옷", "이응", "지읒", "쌍지읒", "치읓", "키읔", "티읕", "피읖", "히읗",
+    ]
+    nonisolated private static let vowelNames: [String] = [
+        "아", "애", "야", "얘", "어", "에", "여", "예", "오", "와", "왜",
+        "외", "요", "우", "워", "웨", "위", "유", "으", "의", "이",
+    ]
+    nonisolated private static let jongseongNames: [String] = [
+        "기역", "쌍기역", "기역시옷", "니은", "니은지읒", "니은히읗", "디귿", "리을",
+        "리을기역", "리을미음", "리을비읍", "리을시옷", "리을티읕", "리을피읖", "리을히읗",
+        "미음", "비읍", "비읍시옷", "시옷", "쌍시옷", "이응", "지읒", "치읓",
+        "키읔", "티읕", "피읖", "히읗",
+    ]
+    nonisolated private static let compatConsonantNames: [String] = [
+        "기역", "쌍기역", "기역시옷", "니은", "니은지읒", "니은히읗", "디귿", "쌍디귿", "리을",
+        "리을기역", "리을미음", "리을비읍", "리을시옷", "리을티읕", "리을피읖", "리을히읗",
+        "미음", "비읍", "쌍비읍", "비읍시옷", "시옷", "쌍시옷", "이응", "지읒", "쌍지읒",
+        "치읓", "키읔", "티읕", "피읖", "히읗",
+    ]
+
+    /// Standard short Korean spoken name for a standalone Hangul jamo character, or nil for
+    /// composed syllables (NFC or NFD) and non-jamo characters.
+    nonisolated public static func hangulJamoName(for character: Character) -> String? {
+        guard character.unicodeScalars.count == 1, let u = character.unicodeScalars.first?.value else { return nil }
+        switch u {
+        case 0x1100...0x1112: return choseongNames[Int(u - 0x1100)]
+        case 0x1161...0x1175: return vowelNames[Int(u - 0x1161)]
+        case 0x11A8...0x11C2: return jongseongNames[Int(u - 0x11A8)]
+        case 0x3131...0x314E: return compatConsonantNames[Int(u - 0x3131)]
+        case 0x314F...0x3163: return vowelNames[Int(u - 0x314F)]
+        default: return nil
+        }
+    }
+
     // MARK: - Input source detection
 
     /// Pure check for whether a TIS input source type represents a composing input mode (CJK IMK).
