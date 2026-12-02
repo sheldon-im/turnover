@@ -8,10 +8,10 @@ func imeTypingEchoTests() {
     }
 
     test("ime: detects composing input mode type and rejects plain keyboard layouts") {
-        check(IMETypingEcho.isInputMode(sourceType: "TISTypeKeyboardInputMode", expectedModeType: "TISTypeKeyboardInputMode"))
-        check(!IMETypingEcho.isInputMode(sourceType: "TISTypeKeyboardLayout", expectedModeType: "TISTypeKeyboardInputMode"))
-        check(!IMETypingEcho.isInputMode(sourceType: nil, expectedModeType: "TISTypeKeyboardInputMode"))
-        check(!IMETypingEcho.isInputMode(sourceType: "", expectedModeType: "TISTypeKeyboardInputMode"))
+        check(IMETypingEcho.isInputMode(sourceType: "TISTypeKeyboardInputMode", expectedModeType: "TISTypeKeyboardInputMode"), "keyboard input mode detected")
+        check(!IMETypingEcho.isInputMode(sourceType: "TISTypeKeyboardLayout", expectedModeType: "TISTypeKeyboardInputMode"), "keyboard layout rejected")
+        check(!IMETypingEcho.isInputMode(sourceType: nil, expectedModeType: "TISTypeKeyboardInputMode"), "nil source type rejected")
+        check(!IMETypingEcho.isInputMode(sourceType: "", expectedModeType: "TISTypeKeyboardInputMode"), "empty source type rejected")
     }
 
     test("ime: Korean Hangul 2-Set syllable composition and word echo on space") {
