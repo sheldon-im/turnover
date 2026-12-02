@@ -44,6 +44,7 @@ public enum InputSourceAnnouncer {
             return
         }
         last = name
+        IMETypingEcho.reset(reason: "input source changed")
         if theMacs { Log.io("input source: \(name) (the Mac's change with the focus; not said)"); return }
         Log.io("input source: \(name)\(attempt == 2 ? " (read late)" : "")")
         // Going round with the Globe key: only the one landed on, not each on the way.

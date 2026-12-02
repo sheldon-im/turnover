@@ -131,7 +131,7 @@ public enum Languages {
         case 0x0C80...0x0CFF: return "kn"
         case 0x0D00...0x0D7F: return "ml"
         case 0x0E00...0x0E7F: return "th"
-        case 0x1100...0x11FF, 0xAC00...0xD7AF: return "ko"
+        case 0x1100...0x11FF, 0x3130...0x318F, 0xAC00...0xD7AF: return "ko"
         case 0x3040...0x30FF: return "ja"
         case 0x4E00...0x9FFF: return "zh"
         default: return nil

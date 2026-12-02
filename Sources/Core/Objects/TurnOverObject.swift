@@ -591,6 +591,7 @@ open class TurnOverObject: ScriptableObject {
         // Keys that come while a word's end waits for the field are held back, so they reach the echo in order.
         if Self.waitingForField { Self.heldTyped.append((self, ch)); return }
         if role == .passwordEdit || Speech.typingIntoSecretField { Speech.speakSecureCharacter(); return }
+        if IMETypingEcho.shouldHandle(in: self) { IMETypingEcho.handleTypedCharacter(ch, in: self); return }
         let inWord = ch.isLetter || ch.isNumber || ch == "'" || ch == "’"
         let editable = hasNavigableText && !states.contains(.readOnly)
         if inWord, hasNavigableText, Speech.typedWordSoFar.isEmpty, !Speech.typedWordWasEdited {

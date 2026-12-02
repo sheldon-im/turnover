@@ -830,6 +830,31 @@ public enum Speech {
         return Role.from(axRole: e.role, subrole: e.string(kAXSubroleAttribute)) == .passwordEdit
     }
 
+    /// Echoes IME composition/commit/deletion text through the private typing-echo path so nothing typed reaches logs or reports.
+    package static func speakIMEEcho(_ text: String, isDeletion: Bool = false) {
+        guard !typingIntoSecretField, !text.isEmpty else { return }
+        let spoken = text.count == 1 ? Symbols.name(of: text.first!, locale: Symbols.typingLocale) : processed(text, locale: Symbols.typingLocale)
+        guard !spoken.isEmpty else { return }
+        if isDeletion { lowerForDeletion() }
+        echo(spoken)
+    }
+
+    /// Echoes a completed IME word (and optional trailing space/punctuation) in one private utterance.
+    package static func speakIMEEchoWord(_ word: String, trailing: String?) {
+        guard !typingIntoSecretField, !word.isEmpty else { return }
+        typedWord.removeAll()
+        backspacedSinceWord = false
+        lastTypedWordSpoken = word
+        Log.io("typed word (\(word.count) characters)")
+        let base = typedWordSpeech(word, locale: Symbols.typingLocale)
+        if let trailing, !trailing.isEmpty {
+            let tail = trailing.count == 1 ? Symbols.name(of: trailing.first!, locale: Symbols.typingLocale) : trailing
+            echo(base + " " + tail)
+        } else {
+            echo(base)
+        }
+    }
+
     public static func speakTypedCharacter(_ ch: Character, inEditable editable: Bool, wordBefore: (() -> String?)? = nil) {
         if typingIntoSecretField { typedWord.removeAll(); backspacedSinceWord = false; return }
         var wordEchoed = false

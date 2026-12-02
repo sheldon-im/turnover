@@ -199,6 +199,7 @@ open class EditableText: TurnOverObject {
         guard !ScriptHandler.isScriptWaiting, !EventHandler.isPending(.gainFocus),
               let caret = info ?? (try? makeTextInfo(.caret)) else { return }
         Speech.clearTypedWordBuffer()
+        IMETypingEcho.focused(self)
         lastSelection = (try? makeTextInfo(.selection)) ?? caret
         guard let unit, !SayAll.willResume(gesture) else { return }
         // Entering, moving in or leaving a table in a Cocoa text view (TextEdit), said first, as NVDA does ().
@@ -486,6 +487,7 @@ open class EditableText: TurnOverObject {
     func backspaceScript(_ gesture: KeyboardGesture, _ unit: TextUnit) {
         if GoogleDocs.isEditor(element) { gesture.send(); return }   // Google says what was deleted
         if role == .passwordEdit { gesture.send(); return }   // SecureEcho hears the field get shorter
+        if unit == .character, IMETypingEcho.handleBackspace(gesture, in: self) { return }
         guard let old = try? makeTextInfo(.caret) else { gesture.send(); return }
         let bookmark = old.bookmark
         // A selection goes as a whole: say what went, not the character before the caret.
@@ -611,9 +613,11 @@ open class EditableText: TurnOverObject {
     open override func event_gainFocus() {
         if isParagraphHop() { readParagraphHop() } else { super.event_gainFocus() }
         initAutoSelectDetection()
+        IMETypingEcho.focused(self)
     }
     open override func event_loseFocus() {
         if let p = element.element(kAXParentAttribute) { Self.lastLeft = (element, p, Date()) }
+        IMETypingEcho.reset(reason: "lose focus")
         terminateAutoSelectDetection(); super.event_loseFocus()
     }
 
@@ -654,12 +658,13 @@ open class EditableText: TurnOverObject {
     }
     open override func event_caret() {
         super.event_caret()
+        IMETypingEcho.fieldDidChange(in: self)
         if API.focusObject?.isSameElement(as: self) == true, !EventHandler.isPending(.gainFocus) { detectPossibleSelectionChange() }
     }
 
-    open override func event_textChange() { hasContentChangedSinceLastSelection = true }
+    open override func event_textChange() { hasContentChangedSinceLastSelection = true; IMETypingEcho.fieldDidChange(in: self) }
     /// A text control's value changes with every keystroke; that is typing, not a value to announce.
-    open override func event_valueChange() { hasContentChangedSinceLastSelection = true }
+    open override func event_valueChange() { hasContentChangedSinceLastSelection = true; IMETypingEcho.fieldDidChange(in: self) }
 }
 
 /// A combo box you type into: a text field whose Up and Down belong to its list of suggestions.
